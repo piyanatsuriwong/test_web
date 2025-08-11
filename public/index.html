@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vulnerable Web App - Security Testing</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .endpoint {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .method {
+            font-weight: bold;
+            color: #007bff;
+        }
+        .vulnerable {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        input, textarea, button {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            background: #e9ecef;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚨 Vulnerable Web Application</h1>
+    
+    <div class="warning">
+        <strong>⚠️ WARNING:</strong> This application contains intentional security vulnerabilities for testing purposes only. 
+        Do not deploy this in production or expose it to the internet!
+    </div>
+
+    <!-- User Lookup -->
+    <div class="container">
+        <h2>1. User Lookup (GET Parameter Injection)</h2>
+        <div class="endpoint">
+            <div class="method">GET</div>
+            <div>Endpoint: <code>/api/user?id=USER_ID</code></div>
+            <div class="vulnerable">Vulnerability: Direct SQL injection in GET parameter</div>
+        </div>
+        <input type="number" id="userId" placeholder="User ID" value="1">
+        <button onclick="testUserLookup()">Test Lookup</button>
+        <div class="result" id="userResult"></div>
+    </div>
+
+    <!-- Login -->
+    <div class="container">
+        <h2>2. Login (POST Parameter Injection)</h2>
+        <div class="endpoint">
+            <div class="method">POST</div>
+            <div>Endpoint: <code>/api/login</code></div>
+            <div class="vulnerable">Vulnerability: SQL injection in POST parameters</div>
+        </div>
+        <input type="text" id="username" placeholder="Username" value="admin">
+        <input type="password" id="password" placeholder="Password" value="admin123">
+        <button onclick="testLogin()">Test Login</button>
+        <div class="result" id="loginResult"></div>
+    </div>
+
+    <!-- Search -->
+    <div class="container">
+        <h2>3. Product Search (LIKE Clause Injection)</h2>
+        <div class="endpoint">
+            <div class="method">GET</div>
+            <div>Endpoint: <code>/api/search?q=SEARCH_TERM</code></div>
+            <div class="vulnerable">Vulnerability: SQL injection in LIKE clause</div>
+        </div>
+        <input type="text" id="searchTerm" placeholder="Search products" value="laptop">
+        <button onclick="testSearch()">Test Search</button>
+        <div class="result" id="searchResult"></div>
+    </div>
+
+    <!-- Product Lookup -->
+    <div class="container">
+        <h2>4. Product Lookup (Union-based Injection)</h2>
+        <div class="endpoint">
+            <div class="method">GET</div>
+            <div>Endpoint: <code>/api/product?id=PRODUCT_ID</code></div>
+            <div class="vulnerable">Vulnerability: Union-based SQL injection</div>
+        </div>
+        <input type="number" id="productId" placeholder="Product ID" value="1">
+        <button onclick="testProduct()">Test Product</button>
+        <div class="result" id="productResult"></div>
+    </div>
+
+    <!-- SQLmap Test Commands -->
+    <div class="container">
+        <h2>📋 SQLmap Test Commands</h2>
+        <div class="endpoint">
+            <h3>Basic Tests:</h3>
+            <code>python sqlmap.py -u "http://localhost:3000/api/user?id=1"</code><br><br>
+            <code>python sqlmap.py -u "http://localhost:3000/api/login" --data="username=admin&password=test"</code><br><br>
+            <code>python sqlmap.py -u "http://localhost:3000/api/search?q=test"</code><br><br>
+            
+            <h3>Advanced Tests:</h3>
+            <code>python sqlmap.py -u "http://localhost:3000/api/user?id=1" --level=3 --risk=2</code><br><br>
+            <code>python sqlmap.py -u "http://localhost:3000/api/product?id=1" --technique=U --dbs</code><br><br>
+            <code>python sqlmap.py -u "http://localhost:3000/api/category?cat_id=1" --technique=E</code>
+        </div>
+    </div>
+
+    <script>
+        async function testUserLookup() {
+            const userId = document.getElementById('userId').value;
+            try {
+                const response = await fetch(`/api/user?id=${userId}`);
+                const data = await response.json();
+                document.getElementById('userResult').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('userResult').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function testLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                document.getElementById('loginResult').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('loginResult').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function testSearch() {
+            const searchTerm = document.getElementById('searchTerm').value;
+            try {
+                const response = await fetch(`/api/search?q=${encodeURIComponent(searchTerm)}`);
+                const data = await response.json();
+                document.getElementById('searchResult').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('searchResult').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function testProduct() {
+            const productId = document.getElementById('productId').value;
+            try {
+                const response = await fetch(`/api/product?id=${productId}`);
+                const data = await response.json();
+                document.getElementById('productResult').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('productResult').textContent = 'Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

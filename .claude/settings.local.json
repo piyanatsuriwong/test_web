@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__get-library-docs",
+      "Bash(mkdir:*)",
+      "Bash(node:*)",
+      "Bash(npm install)",
+      "Bash(timeout:*)",
+      "Bash(start /B node:*)",
+      "Bash(py:*)",
+      "Bash(dir:*)",
+      "Bash(ls:*)",
+      "Bash(git clone:*)",
+      "Bash(start /B npm start)"
+    ],
+    "deny": []
+  }
+}
